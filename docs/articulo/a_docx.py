@@ -9,7 +9,7 @@ from docx.enum.section import WD_SECTION
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-from docx.shared import Pt, Cm
+from docx.shared import Pt, Cm, RGBColor
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 tex = open(os.path.join(AQUI, "articulo_sapdt.tex"), encoding="utf-8").read()
@@ -22,6 +22,15 @@ tex = re.sub(r"~?\\cite\{([^}]+)\}",
 tex = re.sub(r"\\bibitem\{([^}]+)\}", lambda m: f"\n\nREF[{num[m.group(1)]}] ", tex)
 tex = tex.replace("\\begin{thebibliography}{99}", "\\section*{Referencias}").replace("\\end{thebibliography}", "")
 
+# 1b. Referencias internas como texto plano (secciones y tablas en romanos, como IEEE)
+# y URLs sin hipervínculo, para que Word no las pinte de azul.
+ROM = "I II III IV V VI VII VIII IX X XI XII".split()
+ref = {m.group(1): ROM[i] for i, m in enumerate(re.finditer(r"\\section\{[^}]*\}(?:\\label\{([^}]+)\})?", tex)) if m.group(1)}
+ref.update({k: ROM[i] for i, k in enumerate(re.findall(r"\\label\{(tab:[^}]+)\}", tex))})
+ref.update({k: str(i + 1) for i, k in enumerate(re.findall(r"\\label\{(fig:[^}]+)\}", tex))})
+tex = re.sub(r"\\ref\{([^}]+)\}", lambda m: ref[m.group(1)], tex)
+tex = re.sub(r"\\url\{([^}]+)\}", r"\1", tex)
+
 # 2. Cabecera: título, autores y resúmenes como texto plano que pandoc no descarta.
 titulo = re.search(r"\\title\{(.+?)\}\n", tex).group(1)
 autores = re.search(r"\\IEEEauthorblockN\{(.+?)\}\n\\IEEEauthorblockA\{(.+?)\}\n\}", tex, re.S)
@@ -31,8 +40,8 @@ resumenes = re.findall(r"\\begin\{abstract\}(.+?)\\end\{abstract\}", cuerpo, re.
 clave = re.search(r"\\begin\{IEEEkeywords\}(.+?)\\end\{IEEEkeywords\}", cuerpo, re.S).group(1).strip()
 cuerpo = re.sub(r"\\begin\{abstract\}.+?\\end\{abstract\}|\\begin\{IEEEkeywords\}.+?\\end\{IEEEkeywords\}", "", cuerpo, flags=re.S)
 cab = ("TITULO " + titulo + "\n\nAUTORES " + autores.group(1).replace("\\\\", " ") +
+       "\n\nCORREO " + " ".join(x.strip() for x in autores.group(2).split("\\\\") if "@" in x) +
        "\n\nAFIL " + ", ".join(x.strip() for x in autores.group(2).split("\\\\") if "@" not in x) +
-       "".join("\n\nCORREO " + x.strip() for x in autores.group(2).split("\\\\") if "@" in x) +
        "\n\nRESUMEN " + resumenes[0].strip() + "\n\nABSTRACT " + resumenes[1].strip() +
        "\n\nCLAVES " + clave + "\n\nFINCABECERA\n\n")
 pre = tex[:tex.index("\\begin{document}") + len("\\begin{document}")]
@@ -52,14 +61,16 @@ for st in d.styles:
         st.font.name = "Times New Roman"
         st.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), "Times New Roman")
         st.font.color.rgb = None
+if "Hyperlink" in [s.name for s in d.styles]:
+    d.styles["Hyperlink"].font.color.rgb = RGBColor(0, 0, 0); d.styles["Hyperlink"].font.underline = False
 d.styles["Normal"].font.size = Pt(10)
 for n, size in (("Heading 1", 10), ("Heading 2", 10), ("Heading 3", 10)):
     if n in d.styles:
         d.styles[n].font.size = Pt(size)
         d.styles[n].font.bold = n != "Heading 2"
         d.styles[n].font.italic = n == "Heading 2"
-ROM = "I II III IV V VI VII VIII IX X".split()
 h1 = h2 = tab = fig = 0
+anexos = False
 def prefijo(p, txt):
     p.runs[0].text = txt + p.runs[0].text
 for p in d.paragraphs:
@@ -75,12 +86,13 @@ for p in d.paragraphs:
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         for r in p.runs:
             r.text = r.text.upper()
-        if p.text != "REFERENCIAS":
+        anexos = anexos or p.text == "ANEXOS"
+        if p.text not in ("REFERENCIAS", "ANEXOS"):
             prefijo(p, ROM[h1] + ". "); h1 += 1; h2 = 0
-    elif st == "Heading 2":
+    elif st == "Heading 2" and not anexos:
         prefijo(p, "ABCDEFGH"[h2] + ". "); h2 += 1
     elif st == "Table Caption":
-        tab += 1; prefijo(p, f"Tabla {tab}. "); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        tab += 1; prefijo(p, f"Tabla {ROM[tab - 1]}. "); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     elif st == "Image Caption":
         fig += 1; prefijo(p, f"Fig. {fig}. ")
     elif p.text.startswith("REF["):

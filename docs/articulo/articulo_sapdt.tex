@@ -3,7 +3,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish]{babel}
+\usepackage[spanish,es-tabla]{babel}
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage{booktabs}
@@ -16,20 +16,21 @@
 \author{
 \IEEEauthorblockN{Nicolle Andrea Lozano Vega, Leonardo Raphael Pachari Gomez, Piero Fabricio Poblete Andía,\\
 Katherine Naomi Saico Ccahuana y Davis Yovanny Arapa Chua}
-\IEEEauthorblockA{Escuela de Ingeniería de Software, Universidad La Salle\\
-Arequipa, Perú\\
-\{nlozanov, lpacharig, ppobletea, ksaicoc, daparac\}@ulasalle.edu.pe}
+\IEEEauthorblockA{nlozanov@ulasalle.edu.pe, lpacharig@ulasalle.edu.pe, ppobletea@ulasalle.edu.pe,\\
+ksaicoc@ulasalle.edu.pe, daparac@ulasalle.edu.pe\\
+Escuela de Ingeniería de Software, Universidad La Salle\\
+Arequipa, Perú}
 }
 
 \maketitle
 
 \begin{abstract}
-La planificación turística regional en el Perú suele apoyarse en la intuición porque los datos abiertos disponibles no son uniformes: cambian de esquema entre años, mezclan formatos decimales y contienen filas dañadas. Este artículo presenta SAPDT, una aplicación web desplegada en Google Cloud Run que consolida once años de indicadores de ocupabilidad hotelera del MINCETUR (enero de 2015 a junio de 2025) y el directorio de 5\,091 establecimientos de hospedaje clasificados, para ofrecer un dashboard regional, la clasificación de temporadas, la proyección de arribos a 3 y 6 meses, comparativos entre regiones y exportación a CSV y PDF. El desarrollo siguió un modelo incremental con Scrum adaptado y un catálogo de ocho requisitos funcionales y seis no funcionales basados en ISO/IEC 25010. La carga procesó 66\,981 filas sin rechazos, dejó 243 filas marcadas como observadas, 15 de ellas reparadas de forma verificable; el cruce produjo 25 regiones por 126 meses sin huecos. Sobre un periodo de validación de 12 meses, el modelo estacional ingenuo obtuvo un MAPE medio de 10,7\,\%, frente a 11,8\,\% del suavizado exponencial y 12,7\,\% del promedio móvil. Los resultados muestran que tratar la calidad de los datos como requisito verificable permite construir reportes confiables con una infraestructura de costo prácticamente nulo.
+La planificación turística regional en el Perú suele apoyarse en la intuición porque los datos abiertos disponibles no son uniformes: cambian de esquema entre años, mezclan formatos decimales y contienen filas dañadas. El objetivo del trabajo fue desarrollar un producto de software que responda tres preguntas de planificación (cuántos turistas llegarán, cuándo es temporada alta y cuánta oferta de hospedaje existe) conservando durante todo el desarrollo un proceso de calidad de software. Este artículo presenta SAPDT, una aplicación web desplegada en Google Cloud Run que consolida once años de indicadores de ocupabilidad hotelera del MINCETUR (enero de 2015 a junio de 2025) y el directorio de 5\,091 establecimientos de hospedaje clasificados, para ofrecer un dashboard regional, la clasificación de temporadas, la proyección de arribos a 3 y 6 meses, comparativos entre regiones y exportación a CSV y PDF. El desarrollo siguió un modelo incremental con Scrum adaptado y un catálogo de ocho requisitos funcionales y seis no funcionales basados en ISO/IEC 25010. La carga procesó 66\,981 filas sin rechazos, dejó 243 filas marcadas como observadas, 15 de ellas reparadas de forma verificable; el cruce produjo 25 regiones por 126 meses sin huecos. Sobre un periodo de validación de 12 meses, el modelo estacional ingenuo obtuvo un MAPE medio de 10,7\,\%, frente a 11,8\,\% del suavizado exponencial y 12,7\,\% del promedio móvil. Los resultados muestran que tratar la calidad de los datos como requisito verificable permite construir reportes confiables con una infraestructura de costo prácticamente nulo.
 \end{abstract}
 
 \renewcommand{\abstractname}{Abstract}
 \begin{abstract}
-Regional tourism planning in Peru often relies on intuition because open data is not uniform across years. This paper presents SAPDT, a web application deployed on Google Cloud Run that consolidates eleven years of MINCETUR hotel occupancy indicators and a directory of 5,091 classified lodging establishments to provide a regional dashboard, season classification, 3- and 6-month arrival forecasts, inter-regional comparisons and CSV/PDF export. Development followed an incremental, adapted Scrum process with eight functional and six ISO/IEC 25010-based non-functional requirements. The ingestion loaded 66,981 rows with no rejections, flagged 243 rows, 15 of them verifiably repaired; a seasonal naïve model reached a mean MAPE of 10.7\,\% on a 12-month hold-out.
+Regional tourism planning in Peru often relies on intuition because open data is not uniform across years. The objective of this work was to develop a software product that answers three planning questions (how many tourists will arrive, when the high season is and how much lodging supply exists) while maintaining a software quality process throughout development. This paper presents SAPDT, a web application deployed on Google Cloud Run that consolidates eleven years of MINCETUR hotel occupancy indicators and a directory of 5,091 classified lodging establishments to provide a regional dashboard, season classification, 3- and 6-month arrival forecasts, inter-regional comparisons and CSV/PDF export. Development followed an incremental, adapted Scrum process with eight functional and six ISO/IEC 25010-based non-functional requirements. The ingestion loaded 66,981 rows with no rejections, flagged 243 rows, 15 of them verifiably repaired; a seasonal naïve model reached a mean MAPE of 10.7\,\% on a 12-month hold-out.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -41,7 +42,7 @@ El turismo es una actividad clave para regiones como Arequipa y Cusco, y decisio
 
 El objetivo del trabajo fue desarrollar un producto de software que responda tres preguntas de planificación (cuántos turistas llegarán, cuándo es temporada alta y cuánta oferta de hospedaje existe) conservando durante todo el desarrollo un proceso de calidad de software. La contribución principal es tratar la calidad de los datos como un requisito verificable: cada fila rechazada, observada o reparada queda registrada con su motivo y cada regla de dominio tiene una prueba automática.
 
-El resto del artículo se organiza así: la Sección~\ref{sec:relacionados} revisa trabajos relacionados; la Sección~\ref{sec:metodologia} describe el proceso y los estándares; la Sección~\ref{sec:requisitos} presenta los requisitos; la Sección~\ref{sec:arquitectura}, la arquitectura en la nube; la Sección~\ref{sec:resultados}, los resultados y pruebas; la Sección~\ref{sec:42001}, la relación con la ISO/IEC 42001; y la Sección~\ref{sec:conclusiones}, las conclusiones.
+El resto del artículo se organiza así: la Sección~\ref{sec:relacionados} revisa trabajos relacionados; la Sección~\ref{sec:metodologia} describe el método de investigación, el proceso de desarrollo y los estándares; la Sección~\ref{sec:requisitos} presenta los requisitos; la Sección~\ref{sec:arquitectura}, la arquitectura en la nube; la Sección~\ref{sec:resultados}, los resultados y pruebas; la Sección~\ref{sec:42001}, la relación con la ISO/IEC 42001; y la Sección~\ref{sec:conclusiones}, las conclusiones. Al final, después de las referencias, se incluyen los anexos.
 
 \section{Trabajos relacionados}\label{sec:relacionados}
 La predicción de la demanda turística es un campo con amplia literatura. Song y Li \cite{song2008} revisan más de cien estudios y concluyen que ningún modelo supera a los demás en todos los contextos, y que los métodos simples de series de tiempo suelen ser competitivos frente a modelos más complejos. Hyndman y Athanasopoulos \cite{hyndman2021} recomiendan comparar todo modelo contra referencias simples, como el método estacional ingenuo, y Gardner \cite{gardner1985} sistematiza el suavizado exponencial, uno de los dos modelos que ofrece SAPDT. Para medir el error se usan MAE y MAPE, cuyas ventajas y límites discuten Hyndman y Koehler \cite{hyndman2006}.
@@ -49,7 +50,12 @@ La predicción de la demanda turística es un campo con amplia literatura. Song 
 En calidad de datos, Wang y Strong \cite{wang1996} muestran que la calidad depende del uso que el consumidor hace del dato e incluye dimensiones como exactitud, completitud y consistencia. La norma ISO/IEC 25012 \cite{iso25012} formaliza estas dimensiones, y la ISO/IEC 25010 \cite{iso25010} define el modelo de calidad del producto de software que el curso adopta para los requisitos no funcionales. En el plano normativo, la familia ISO/IEC 25000 (SQuaRE) reemplazó a la ISO/IEC 9126 y a la ISO/IEC 14598 como marco para especificar y evaluar la calidad del producto; la ISO/IEC/IEEE 12207 \cite{iso12207} define los procesos del ciclo de vida del software; IEEE 730 \cite{ieee730} establece el plan de aseguramiento de la calidad (SQA), e IEEE 829 \cite{ieee829} la documentación de pruebas. En pruebas, el programa ISTQB \cite{istqb2023} organiza los niveles (componente, integración, sistema y aceptación) y las técnicas de diseño de casos de caja negra, caja blanca y estáticas. Para sistemas que usan inteligencia artificial, la ISO/IEC 42001:2023 \cite{iso42001} es la primera norma de sistema de gestión de IA. Especifica requisitos para establecer, implementar, mantener y mejorar continuamente ese sistema de gestión en cualquier organización que provea o use productos basados en IA. Sigue la estructura armonizada de las normas de gestión (cláusulas 4 a 10: contexto, liderazgo, planificación, apoyo, operación, evaluación del desempeño y mejora) e incluye la evaluación de riesgos y de impacto de los sistemas de IA. Su Anexo A propone controles sobre, entre otros temas, la evaluación de impactos (A.5), el ciclo de vida del sistema de IA (A.6) y los datos para sistemas de IA (A.7), con controles de calidad, procedencia y preparación de los datos \cite{iso42001,modulos42001}. SAPDT combina ambas líneas: modelos de proyección simples y evaluados, sobre datos cuya calidad se controla y se informa.
 
 \section{Metodología}\label{sec:metodologia}
-\subsection{Modelo de proceso}
+La metodología distingue dos aspectos: el método de investigación seguido para elaborar el artículo y la metodología de desarrollo con la que se construyó el software.
+
+\subsection{Método de investigación y revisión de literatura}
+Para elaborar el artículo se realizó una revisión de literatura no sistemática en torno a dos ejes: la predicción de la demanda turística con su medición del error, y la calidad de los datos y del producto de software. Se priorizaron revisiones y artículos de revistas con revisión por pares, las normas ISO/IEC e IEEE aplicables y textos de referencia de ingeniería de software, y se seleccionaron las fuentes que aportan un modelo, una métrica o un estándar aplicado en SAPDT (Sección~\ref{sec:relacionados}). Los resultados se obtuvieron midiendo el sistema construido sobre datos reales.
+
+\subsection{Metodología de desarrollo del software}
 Se eligió un modelo incremental con Scrum adaptado \cite{scrum2020,sommerville2011} por tres razones: la calidad real de los datos solo se conoce al explorarlos, lo que exige un sprint inicial de exploración; el semestre tiene dos hitos de revisión, que piden entregas incrementales verificables; y el modelo permite ajustar el catálogo tras cada incremento sin rehacer un plan en cascada. La Tabla~\ref{tab:sprints} resume los sprints.
 
 \begin{table}[t]
@@ -66,7 +72,7 @@ Sprint & Contenido & Hito \\
 \end{tabular}
 \end{table}
 
-El cronograma se planificó en 11 semanas desde el 1 de septiembre de 2026 con un diagrama de Gantt. Las semanas 1 a 4 pasaron sin avance formal; el retraso se recuperó paralelizando RF-01 y RF-02 en lugar de extender el calendario. El equipo se organizó en cuatro frentes: datos e ingesta (P.~Poblete y D.~Arapa), análisis y proyección (K.~Saico), producto y reportes (L.~Pachari) y calidad y documentación (N.~Lozano). El frente de datos llevó dos personas por concentrar el mayor riesgo.
+El cronograma se planificó en 11 semanas desde el 1 de septiembre de 2026 con un diagrama de Gantt. Las semanas 1 a 4 pasaron sin avance formal; el retraso se recuperó paralelizando RF-01 y RF-02 en lugar de extender el calendario. El trabajo se organizó en cuatro frentes: datos e ingesta, análisis y proyección, producto y reportes, y calidad y documentación. El frente de datos recibió más dedicación por concentrar el mayor riesgo.
 
 \subsection{Gestión de la calidad}
 Los requisitos se especificaron siguiendo las recomendaciones de IEEE 830 \cite{ieee830}, cada uno con criterios de aceptación verificables, y los no funcionales se derivaron de las características de ISO/IEC 25010 \cite{iso25010}. Se mantuvo una matriz de trazabilidad requisito, caso de uso, componente y prueba. La configuración se gestionó con Git y GitHub, y los diagramas (casos de uso, componentes y flujo de datos) se elaboraron con la herramienta CASE PlantUML, con sus fuentes en el repositorio.
@@ -119,13 +125,7 @@ RNF-06 & Portabilidad & Despliegue con variables de entorno, sin credenciales en
 \end{table}
 
 \section{Arquitectura en la nube}\label{sec:arquitectura}
-El sistema tiene tres capas (Fig.~\ref{fig:componentes}). La capa de datos, escrita en Python usando solo la biblioteca estándar, lee los archivos crudos, detecta el esquema de cada año, valida, repara y carga todo en una base SQLite de solo lectura de 14\,MB. La API REST, también en Python, expone series, temporadas, proyecciones, comparativos y el directorio, y genera los archivos CSV y PDF. La interfaz web está construida con React y TanStack Start.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{CS_HITO1_componentes.png}
-\caption{Diagrama de componentes propuesto en Google Cloud.}\label{fig:componentes}
-\end{figure}
+El sistema tiene tres capas (diagrama de componentes en el Anexo~A). La capa de datos, escrita en Python usando solo la biblioteca estándar, lee los archivos crudos, detecta el esquema de cada año, valida, repara y carga todo en una base SQLite de solo lectura de 14\,MB. La API REST, también en Python, expone series, temporadas, proyecciones, comparativos y el directorio, y genera los archivos CSV y PDF. La interfaz web está construida con React y TanStack Start.
 
 Ambos servicios se despliegan como contenedores en Google Cloud Run (proyecto \texttt{sapdt-lasalle}, región \texttt{us-central1}): \texttt{sapdt-api} y \texttt{sapdt-web} \cite{cloudrun}. Cloud Run escala a cero cuando no hay tráfico, por lo que el costo esperado para el curso es prácticamente nulo. El diseño inicial contemplaba Cloud SQL (PostgreSQL); se reemplazó por SQLite empaquetada en el contenedor porque los datos son de solo lectura, lo que evita el costo mensual de la base y la migración. Esta desviación debe revisarse si el sistema pasa a recibir datos nuevos a diario. La API solo acepta llamadas desde el origen de la interfaz, configurado por variable de entorno.
 
@@ -249,7 +249,7 @@ SAPDT no está certificado en la ISO/IEC 42001 ni implementa un sistema de gesti
 \section{Conclusiones}\label{sec:conclusiones}
 SAPDT cumple los ocho requisitos funcionales sobre datos abiertos reales y está desplegado en Google Cloud Run. El enfoque de calidad del proyecto se reflejó en que la carga no perdió ninguna de las 66\,981 filas en silencio: cada observación y cada reparación quedó registrada y probada. La evaluación de los modelos de proyección mostró errores medios de 10,7\,\% a 12,7\,\%, por lo que el sistema muestra siempre el error junto al pronóstico en lugar de presentarlo como una cifra exacta.
 
-Las principales limitaciones son que los datos llegan solo hasta junio de 2025, que el PDF exportado es una tabla sencilla, que la API no aprovecha aún el registro de modelos intercambiables del módulo de análisis y que no se midieron la DDE ni la aceptación con usuarios ajenos al equipo. Como trabajo futuro se propone validar el sistema con usuarios y registrar los defectos como \textit{issues} para calcular la DDE, documentar las pruebas según IEEE 829, subir la cobertura de ramas y dividir las funciones de complejidad mayor a 10, incorporar modelos estacionales con tendencia, automatizar la descarga periódica desde el portal y, si los datos pasan a actualizarse con frecuencia, migrar la base a un servicio administrado. El código, la documentación y la guía de despliegue están en \url{https://github.com/leonardouwz/sapdt}, y la aplicación en \url{https://sapdt-web-606560700752.us-central1.run.app}.
+Las principales limitaciones son que los datos llegan solo hasta junio de 2025, que el PDF exportado es una tabla sencilla, que la API no aprovecha aún el registro de modelos intercambiables del módulo de análisis y que no se midieron la DDE ni la aceptación con usuarios ajenos al equipo. Como trabajo futuro se propone validar el sistema con usuarios y registrar los defectos como \textit{issues} para calcular la DDE, documentar las pruebas según IEEE 829, subir la cobertura de ramas y dividir las funciones de complejidad mayor a 10, incorporar modelos estacionales con tendencia, automatizar la descarga periódica desde el portal y, si los datos pasan a actualizarse con frecuencia, migrar la base a un servicio administrado. El código y la aplicación desplegada se indican en el Anexo~B.
 
 \begin{thebibliography}{99}
 \bibitem{pnda} Plataforma Nacional de Datos Abiertos, ``Indicadores de ocupabilidad de los establecimientos de hospedaje y Directorio de establecimientos de hospedaje calificados,'' MINCETUR, 2025. [En línea]. Disponible: \url{https://www.datosabiertos.gob.pe}
@@ -274,5 +274,14 @@ Las principales limitaciones son que los datos llegan solo hasta junio de 2025, 
 \bibitem{cloudrun} Google Cloud, ``Cloud Run documentation.'' [En línea]. Disponible: \url{https://cloud.google.com/run/docs}
 \bibitem{mccabe1976} T. J. McCabe, ``A complexity measure,'' \emph{IEEE Transactions on Software Engineering}, vol. SE-2, no. 4, pp. 308--320, 1976.
 \end{thebibliography}
+
+\section*{Anexos}
+\subsection*{Anexo A: Diagrama de componentes}
+Diagrama de componentes propuesto en Google Cloud: \url{https://github.com/leonardouwz/sapdt/blob/main/docs/diagramas/CS_HITO1_componentes.png}
+
+\subsection*{Anexo B: Enlaces del proyecto}
+Repositorio con el código, la documentación y la guía de despliegue: \url{https://github.com/leonardouwz/sapdt}
+
+Aplicación desplegada en Google Cloud Run: \url{https://sapdt-web-606560700752.us-central1.run.app}
 
 \end{document}
