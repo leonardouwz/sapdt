@@ -125,7 +125,7 @@ RNF-06 & Portabilidad & Despliegue con variables de entorno, sin credenciales en
 \end{table}
 
 \section{Arquitectura en la nube}\label{sec:arquitectura}
-El sistema tiene tres capas (Anexo~A, Fig.~\ref{fig:componentes}). La capa de datos, escrita en Python usando solo la biblioteca estándar, lee los archivos crudos, detecta el esquema de cada año, valida, repara y carga todo en una base SQLite de solo lectura de 14\,MB. La API REST, también en Python, expone series, temporadas, proyecciones, comparativos y el directorio, y genera los archivos CSV y PDF. La interfaz web está construida con React y TanStack Start.
+El sistema tiene tres capas (diagrama de componentes en el Anexo~A). La capa de datos, escrita en Python usando solo la biblioteca estándar, lee los archivos crudos, detecta el esquema de cada año, valida, repara y carga todo en una base SQLite de solo lectura de 14\,MB. La API REST, también en Python, expone series, temporadas, proyecciones, comparativos y el directorio, y genera los archivos CSV y PDF. La interfaz web está construida con React y TanStack Start.
 
 Ambos servicios se despliegan como contenedores en Google Cloud Run (proyecto \texttt{sapdt-lasalle}, región \texttt{us-central1}): \texttt{sapdt-api} y \texttt{sapdt-web} \cite{cloudrun}. Cloud Run escala a cero cuando no hay tráfico, por lo que el costo esperado para el curso es prácticamente nulo. El diseño inicial contemplaba Cloud SQL (PostgreSQL); se reemplazó por SQLite empaquetada en el contenedor porque los datos son de solo lectura, lo que evita el costo mensual de la base y la migración. Esta desviación debe revisarse si el sistema pasa a recibir datos nuevos a diario. La API solo acepta llamadas desde el origen de la interfaz, configurado por variable de entorno.
 
@@ -277,13 +277,7 @@ Las principales limitaciones son que los datos llegan solo hasta junio de 2025, 
 
 \section*{Anexos}
 \subsection*{Anexo A: Diagrama de componentes}
-\begin{figure}[!h]
-\centering
-\includegraphics[width=\columnwidth]{CS_HITO1_componentes.png}
-\caption{Diagrama de componentes propuesto en Google Cloud.}\label{fig:componentes}
-\end{figure}
-
-Imagen en tamaño completo: \url{https://github.com/leonardouwz/sapdt/blob/main/docs/diagramas/CS_HITO1_componentes.png}
+Diagrama de componentes propuesto en Google Cloud: \url{https://github.com/leonardouwz/sapdt/blob/main/docs/diagramas/CS_HITO1_componentes.png}
 
 \subsection*{Anexo B: Enlaces del proyecto}
 Repositorio con el código, la documentación y la guía de despliegue: \url{https://github.com/leonardouwz/sapdt}
